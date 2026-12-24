@@ -1,208 +1,552 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f1115">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1210">
+<meta name="description" content="CalSnap AI calorie and nutrition tracker. Scan your meals and track your daily nutrition.">
 <link rel="manifest" href="/manifest.json">
-<link rel="icon" href="/icon-192.png">
-<link rel="apple-touch-icon" href="/icon-192.png">
-<title>CalSnap</title>
+<title>CalSnap | AI Nutrition Tracker</title>
+
 <style>
-:root{--bg:#0f1115;--card:#181b22;--line:#262b36;--text:#eef1f6;--mute:#8b93a5;--accent:#35d07f;--warn:#ffb84d}
-*{box-sizing:border-box;margin:0}
-body{background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;display:flex;justify-content:center}
-#app{width:100%;max-width:440px;padding:20px 16px calc(24px + env(safe-area-inset-bottom))}
-h1{font-size:26px;letter-spacing:-.5px}h2{font-size:20px;margin-bottom:6px}
-.mute{color:var(--mute);font-size:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
-button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:14px 16px;width:100%;font-weight:600}
-.primary{background:var(--accent);color:#06210f}.ghost{background:transparent;color:var(--mute);border:1px solid var(--line)}
-.row{display:flex;gap:10px}.row>*{flex:1}
-input[type=number]{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:14px;font:inherit}
-.ring{width:150px;height:150px;border-radius:50%;margin:8px auto;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--line) 0)}
-.ring>div{width:118px;height:118px;border-radius:50%;background:var(--card);display:grid;place-items:center;text-align:center}
-.ring b{font-size:28px;display:block}
-.macros{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin-top:12px}
-.macros div{background:var(--bg);border-radius:12px;padding:10px}.macros b{display:block;font-size:18px}
-.item{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
-.badge{display:inline-block;background:var(--warn);color:#2a1a00;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:flex-end;justify-content:center;z-index:9}
-.modal.open{display:flex}
-.sheet{background:var(--card);width:100%;max-width:440px;border-radius:24px 24px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom))}
-.plan{border:2px solid var(--line);border-radius:14px;padding:14px;margin-top:10px;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
-.plan.sel{border-color:var(--accent);background:rgba(53,208,127,.08)}
-.spin{text-align:center;padding:26px;color:var(--mute)}
-ul.f{list-style:none;padding:0;margin:10px 0}ul.f li{padding:3px 0}ul.f li:before{content:"✓ ";color:var(--accent);font-weight:700}
-.hide{display:none!important}
+:root {
+  --bg:#0b1210;
+  --card:#142019;
+  --card2:#19291f;
+  --line:#293c30;
+  --text:#f4f8f4;
+  --muted:#9aada0;
+  --green:#75e3a2;
+  --green-dark:#173d29;
+  --gold:#edc879;
+  --red:#ff8888;
+}
+* {box-sizing:border-box;margin:0;padding:0}
+body {
+  background:radial-gradient(ellipse at top,#183426 0%,var(--bg) 48%);
+  color:var(--text);
+  font-family:Inter,system-ui,Arial,sans-serif;
+  min-height:100vh;
+}
+button,input {font:inherit}
+button {cursor:pointer}
+.container {max-width:1100px;margin:auto;padding:25px 18px 60px}
+header {
+  display:flex;justify-content:space-between;
+  align-items:center;margin-bottom:40px;gap:12px;
+}
+.brand {display:flex;align-items:center;gap:12px;font-size:24px;font-weight:800}
+.logo {
+  width:45px;height:45px;border-radius:15px;
+  display:grid;place-items:center;
+  background:linear-gradient(135deg,#a8f3bf,#46bd7c);
+  color:#092616;font-size:26px;
+}
+.badge {
+  border:1px solid var(--line);padding:8px 13px;
+  border-radius:30px;color:var(--green);
+  font-size:12px;font-weight:800;
+}
+.btn {
+  border:0;border-radius:12px;padding:13px 18px;
+  font-weight:800;
+}
+.primary {background:var(--green);color:#092516}
+.secondary {background:#1b2b21;color:white;border:1px solid var(--line)}
+.hero {margin-bottom:25px}
+.eyebrow {
+  color:var(--green);font-size:11px;
+  letter-spacing:2px;font-weight:800;text-transform:uppercase;
+  margin-bottom:9px;
+}
+h1 {font-size:clamp(29px,5vw,43px);letter-spacing:-1.5px}
+h2 {font-size:19px;margin-bottom:7px}
+p.muted {color:var(--muted);font-size:14px;line-height:1.6}
+.dashboard {
+  display:grid;grid-template-columns:1.2fr .8fr;gap:18px;
+}
+.card {
+  background:linear-gradient(145deg,var(--card2),var(--card));
+  border:1px solid var(--line);border-radius:22px;
+  padding:21px;margin-bottom:17px;
+}
+.card-head {
+  display:flex;justify-content:space-between;
+  align-items:center;margin-bottom:19px;gap:10px;
+}
+.calorie-layout {display:flex;align-items:center;gap:25px}
+.ring {
+  width:170px;height:170px;flex-shrink:0;
+  border-radius:50%;display:grid;place-items:center;
+  background:conic-gradient(var(--green) 0%,#304137 0%);
+  position:relative;
+}
+.ring:before {
+  content:"";position:absolute;inset:11px;
+  background:var(--card);border-radius:50%;
+}
+.ring-content {z-index:1;text-align:center}
+.ring-content b {font-size:33px;display:block}
+.ring-content span {font-size:12px;color:var(--muted)}
+.cal-info {flex:1}
+.cal-info strong {font-size:29px}
+.progress {
+  height:7px;background:#304137;border-radius:20px;
+  overflow:hidden;margin:12px 0;
+}
+.progress div {
+  height:100%;width:0%;
+  background:var(--green);transition:.3s;
+}
+.macros {
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:10px;margin-top:22px;
+}
+.macro {
+  background:#0e1912;padding:13px 8px;
+  border-radius:14px;text-align:center;
+}
+.macro b {font-size:19px;display:block}
+.macro span {font-size:12px;color:var(--muted)}
+.scan-box {
+  background:#11271a;border:1px dashed #4a805c;
+  border-radius:20px;padding:24px;text-align:center;
+}
+.scan-icon {font-size:38px;margin-bottom:9px}
+.scan-box p {color:var(--muted);font-size:13px;margin:7px 0 17px}
+.wide {width:100%}
+#file {display:none}
+.quota {font-size:12px;color:var(--muted);margin-top:12px}
+.food-item {
+  display:flex;justify-content:space-between;
+  align-items:center;padding:13px 0;
+  border-bottom:1px solid var(--line);gap:12px;
+}
+.food-item:last-child {border:0}
+.food-item small {display:block;color:var(--muted);margin-top:4px}
+.kcal {font-weight:800;white-space:nowrap}
+.tip {
+  background:linear-gradient(135deg,#263e2b,#17271d);
+}
+.tip-icon {font-size:28px;margin-bottom:10px}
+.result {margin-top:17px}
+.result-macros {
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:9px;margin:15px 0;
+}
+.result-macros div {
+  background:#0d1912;padding:12px;
+  border-radius:12px;text-align:center;
+}
+.result-macros b {display:block;font-size:19px}
+.result-macros span {color:var(--muted);font-size:12px}
+.actions {display:flex;gap:10px;margin-top:15px}
+.actions button {flex:1}
+.modal {
+  position:fixed;inset:0;background:#000b;
+  display:none;align-items:flex-end;justify-content:center;
+  z-index:10;padding:12px;
+}
+.modal.open {display:flex}
+.sheet {
+  width:100%;max-width:480px;max-height:90vh;
+  overflow:auto;background:#17271d;
+  border:1px solid var(--line);
+  border-radius:25px;padding:25px;
+}
+.close {
+  float:right;background:#2a3a30;color:white;
+  border:0;border-radius:50%;width:34px;height:34px;
+}
+.plan {
+  display:flex;justify-content:space-between;
+  align-items:center;gap:12px;padding:16px;
+  border:1px solid var(--line);border-radius:15px;
+  margin:12px 0;cursor:pointer;
+}
+.plan.selected {border:2px solid var(--green);background:#20382a}
+.plan small {display:block;color:var(--muted);margin-top:4px}
+.features {list-style:none;margin:18px 0}
+.features li {padding:6px 0;color:#cbd8ce}
+.features li:before {content:"✓ ";color:var(--green);font-weight:900}
+.hidden {display:none!important}
+footer {
+  text-align:center;color:var(--muted);
+  font-size:12px;padding:25px 0;
+}
+@media(max-width:700px) {
+  .dashboard {grid-template-columns:1fr}
+  .container {padding:18px 13px 45px}
+  header {margin-bottom:28px}
+  .calorie-layout {gap:14px}
+  .ring {width:140px;height:140px}
+  .ring-content b {font-size:28px}
+  .card {padding:17px}
+}
+@media(max-width:360px) {
+  .calorie-layout {flex-direction:column}
+}
 </style>
 </head>
+
 <body>
-<div id="app">
+<div class="container">
 
-  <!-- Onboarding -->
-  <section id="onb" class="hide">
-    <h1>CalSnap 📸</h1>
-    <p class="mute">Khane ki photo lo, calories foran pao.</p>
-    <div class="card">
-      <h2>Aap ka daily calorie goal?</h2>
-      <p class="mute" style="margin-bottom:10px">Pata nahi to 2000 rakhein, baad mein badal sakte hain.</p>
-      <input id="goalIn" type="number" value="2000" min="800" max="6000">
-      <button class="primary" style="margin-top:12px" onclick="finishOnb()">Shuru karein</button>
-    </div>
-  </section>
+<header>
+  <div class="brand">
+    <div class="logo">✳</div>
+    CalSnap
+  </div>
+  <div>
+    <span class="badge" id="planBadge">FREE PLAN</span>
+  </div>
+</header>
 
-  <!-- Main -->
-  <section id="main" class="hide">
-    <div class="row" style="align-items:center;justify-content:space-between">
-      <h1 style="flex:1">CalSnap</h1>
-      <span id="planBadge" class="badge" style="flex:0 0 auto"></span>
+<section class="hero">
+  <div class="eyebrow">YOUR PERSONAL AI NUTRITION ASSISTANT</div>
+  <h1>Eat better. Feel better.</h1>
+  <p class="muted">Track your meals, understand your nutrition, and build healthier habits.</p>
+</section>
+
+<div class="dashboard">
+<main>
+
+<section class="card">
+  <div class="card-head">
+    <div>
+      <div class="eyebrow">DAILY OVERVIEW</div>
+      <h2>Calorie Budget</h2>
     </div>
-    <div class="card" style="text-align:center">
-      <div class="ring" id="ring"><div><span><b id="left">0</b><span class="mute">kcal bacha</span></span></div></div>
-      <div class="mute"><span id="eaten">0</span> / <span id="goal">0</span> kcal</div>
-      <div class="macros">
-        <div><b id="mp">0g</b><span class="mute">Protein</span></div>
-        <div><b id="mc">0g</b><span class="mute">Carbs</span></div>
-        <div><b id="mf">0g</b><span class="mute">Fat</span></div>
+    <button class="btn secondary" id="editGoal">Edit Goal</button>
+  </div>
+
+  <div class="calorie-layout">
+    <div class="ring" id="ring">
+      <div class="ring-content">
+        <b id="left">2,000</b>
+        <span>kcal left</span>
       </div>
     </div>
 
-    <input id="file" type="file" accept="image/*" capture="environment" class="hide">
-    <button class="primary" style="margin-top:14px" onclick="snap()">📷 Khana scan karein</button>
-    <p class="mute" id="quota" style="text-align:center;margin-top:8px"></p>
-
-    <div id="result" class="card hide"></div>
-
-    <div class="card">
-      <h2>Aaj ka log</h2>
-      <div id="log"></div>
+    <div class="cal-info">
+      <strong id="eaten">0</strong>
+      <p class="muted">Calories consumed</p>
+      <p class="muted">Daily goal: <span id="goal">2000</span> kcal</p>
+      <div class="progress"><div id="bar"></div></div>
+      <p class="muted" id="status">Start your healthy day!</p>
     </div>
-    <button class="ghost" style="margin-top:14px" onclick="openPaywall()" id="upBtn">⭐ Premium unlock karein</button>
+  </div>
+
+  <div class="macros">
+    <div class="macro"><b id="protein">0g</b><span>Protein</span></div>
+    <div class="macro"><b id="carbs">0g</b><span>Carbs</span></div>
+    <div class="macro"><b id="fat">0g</b><span>Fat</span></div>
+  </div>
+</section>
+
+<section class="scan-box">
+  <div class="scan-icon">📸</div>
+  <h2>Scan Your Food</h2>
+  <p>Take a photo of your meal and let AI estimate its nutrition.</p>
+  <input id="file" type="file" accept="image/*" capture="environment">
+  <button class="btn primary wide" id="scanBtn">Analyze Food Photo</button>
+  <div class="quota" id="quota">3 free scans remaining today</div>
+</section>
+
+<section class="card result hidden" id="result"></section>
+
+<section class="card">
+  <div class="card-head">
+    <div>
+      <div class="eyebrow">MEAL TRACKER</div>
+      <h2>Today's Food Log</h2>
+    </div>
+    <span class="badge" id="mealCount">0 Meals</span>
+  </div>
+  <div id="log"><p class="muted">No meals logged yet.</p></div>
+</section>
+
+</main>
+
+<aside>
+  <section class="card tip">
+    <div class="tip-icon">🌱</div>
+    <div class="eyebrow">DAILY REMINDER</div>
+    <h2>Progress Over Perfection</h2>
+    <p class="muted">Small healthy choices every day can make a big difference.</p>
   </section>
+
+  <section class="card">
+    <div class="eyebrow">CALSNAP PREMIUM</div>
+    <h2>Unlock Your Full Potential</h2>
+    <p class="muted">Get unlimited scans, detailed nutrition insights and more.</p>
+    <br>
+    <button class="btn primary wide" id="upgrade">Explore Premium</button>
+  </section>
+</aside>
 </div>
 
-<!-- Paywall -->
-<div class="modal" id="paywall" onclick="if(event.target===this)closePaywall()">
-  <div class="sheet">
-    <h2>CalSnap Premium</h2>
-    <ul class="f">
-      <li>Unlimited AI scans</li>
-      <li>Macros aur health tips</li>
-      <li>Poori history</li>
-    </ul>
-    <div class="plan sel" data-p="annual" onclick="pickPlan(this)"><div><b>Annual</b><div class="mute">$39.99/saal · 7 din free trial</div></div><span class="badge">Best value</span></div>
-    <div class="plan" data-p="weekly" onclick="pickPlan(this)"><div><b>Weekly</b><div class="mute">$4.99/hafta</div></div></div>
-    <button class="primary" style="margin-top:16px" onclick="buy()">Free trial shuru karein</button>
-    <button class="ghost" style="margin-top:8px" onclick="closePaywall()">Baad mein</button>
-    <p class="mute" style="margin-top:10px;font-size:12px">Demo purchase: asli payment ke liye RevenueCat/Stripe jodein (README dekhein).</p>
-  </div>
+<footer>
+  © <span id="year"></span> CalSnap. All rights reserved.<br><br>
+  Nutrition estimates are approximate and are not medical advice.
+</footer>
+</div>
+
+<div class="modal" id="paywall">
+<div class="sheet">
+<button class="close" id="closePay">×</button>
+<div class="eyebrow">CALSNAP PREMIUM</div>
+<h2 style="font-size:27px">Your Nutrition. Without Limits.</h2>
+<p class="muted">Unlock powerful tools for your health journey.</p>
+
+<ul class="features">
+<li>Unlimited AI food scans</li>
+<li>Advanced macro tracking</li>
+<li>Full meal history</li>
+<li>Personalized nutrition tips</li>
+<li>Detailed progress insights</li>
+</ul>
+
+<div class="plan selected" data-plan="annual">
+<div><b>Annual Plan</b><small>7-day free trial</small></div>
+<div><b>$59.99</b><small>Per year</small></div>
+</div>
+
+<div class="plan" data-plan="monthly">
+<div><b>Monthly Plan</b><small>Flexible billing</small></div>
+<div><b>$9.99</b><small>Per month</small></div>
+</div>
+
+<button class="btn primary wide" id="subscribe">Continue with Free Trial</button>
+<p class="muted" style="font-size:11px;text-align:center;margin-top:12px">
+Checkout will be enabled after payment provider integration.
+</p>
+</div>
 </div>
 
 <script>
-const FREE_PER_DAY = 3;
-const today = () => new Date().toISOString().slice(0, 10);
-const load = () => { try { return JSON.parse(localStorage.getItem('calsnap') || 'null'); } catch { return null; } };
-const save = () => { try { localStorage.setItem('calsnap', JSON.stringify(S)); } catch {} };
-let S = load() || { goal: null, premium: false, days: {} };
-let plan = 'annual';
-const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const FREE_LIMIT=3;
+const $=id=>document.getElementById(id);
+const dateKey=()=>{
+  const d=new Date();
+  return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+};
 
-function day() { return S.days[today()] || (S.days[today()] = { items: [], scans: 0 }); }
+let state;
+try {
+  state=JSON.parse(localStorage.getItem("calsnap-premium")||"null");
+} catch(e) { state=null; }
 
-function render() {
-  if (!S.goal) { $('onb').classList.remove('hide'); $('main').classList.add('hide'); return; }
-  $('onb').classList.add('hide'); $('main').classList.remove('hide');
-  const d = day();
-  const sum = k => d.items.reduce((a, i) => a + (+i[k] || 0), 0);
-  const eaten = Math.round(sum('calories'));
-  $('eaten').textContent = eaten; $('goal').textContent = S.goal;
-  $('left').textContent = Math.max(0, S.goal - eaten);
-  $('ring').style.setProperty('--p', Math.min(100, eaten / S.goal * 100));
-  $('mp').textContent = Math.round(sum('protein_g')) + 'g';
-  $('mc').textContent = Math.round(sum('carbs_g')) + 'g';
-  $('mf').textContent = Math.round(sum('fat_g')) + 'g';
-  $('planBadge').textContent = S.premium ? 'PREMIUM' : 'FREE';
-  $('upBtn').classList.toggle('hide', S.premium);
-  $('quota').textContent = S.premium ? 'Unlimited scans' : `${Math.max(0, FREE_PER_DAY - d.scans)} free scans bachay aaj`;
-  $('log').innerHTML = d.items.length
-    ? d.items.map(i => `<div class="item"><span>${esc(i.name)}</span><b>${Math.round(i.calories)} kcal</b></div>`).join('')
-    : '<p class="mute">Abhi kuch scan nahi hua.</p>';
+if(!state || typeof state!=="object") {
+  state={goal:2000,premium:false,days:{}};
 }
 
-function finishOnb() {
-  const g = parseInt($('goalIn').value, 10);
-  S.goal = g >= 800 && g <= 6000 ? g : 2000; save(); render();
+let selectedPlan="annual";
+let pendingMeal=null;
+
+function save(){
+  localStorage.setItem("calsnap-premium",JSON.stringify(state));
 }
 
-function snap() {
-  if (!S.premium && day().scans >= FREE_PER_DAY) return openPaywall();
-  $('file').value = ''; $('file').click();
+function today(){
+  if(!state.days[dateKey()]) {
+    state.days[dateKey()]={items:[],scans:0};
+  }
+  return state.days[dateKey()];
 }
 
-// Downscale to keep uploads small and fast
-function toJpegB64(file, max = 1024) {
-  return new Promise((ok, bad) => {
-    const img = new Image(), url = URL.createObjectURL(file);
-    img.onload = () => {
-      const r = Math.min(1, max / Math.max(img.width, img.height));
-      const c = document.createElement('canvas');
-      c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+function safe(s){
+  return String(s??"").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+function render(){
+  const d=today();
+  const sum=k=>d.items.reduce((a,x)=>a+(Number(x[k])||0),0);
+  const eaten=Math.round(sum("calories"));
+  const pct=Math.min(100,eaten/state.goal*100);
+
+  $("year").textContent=new Date().getFullYear();
+  $("eaten").textContent=eaten.toLocaleString();
+  $("goal").textContent=state.goal.toLocaleString();
+  $("left").textContent=Math.max(0,state.goal-eaten).toLocaleString();
+
+  $("ring").style.background=
+    "conic-gradient(var(--green) "+pct+"%,#304137 "+pct+"%)";
+  $("bar").style.width=pct+"%";
+
+  $("protein").textContent=Math.round(sum("protein_g"))+"g";
+  $("carbs").textContent=Math.round(sum("carbs_g"))+"g";
+  $("fat").textContent=Math.round(sum("fat_g"))+"g";
+
+  $("status").textContent=eaten>=state.goal
+    ?"Daily goal reached!"
+    :Math.max(0,state.goal-eaten)+" kcal remaining";
+
+  $("planBadge").textContent=state.premium?"PREMIUM":"FREE PLAN";
+  $("quota").textContent=state.premium
+    ?"Unlimited AI scans"
+    :Math.max(0,FREE_LIMIT-d.scans)+" free scans remaining today";
+
+  $("mealCount").textContent=d.items.length+" Meals";
+
+  $("log").innerHTML=d.items.length
+    ?d.items.map(x=>`
+      <div class="food-item">
+        <div>
+          <b>${safe(x.name)}</b>
+          <small>${Math.round(x.protein_g||0)}g Protein · ${Math.round(x.carbs_g||0)}g Carbs</small>
+        </div>
+        <span class="kcal">${Math.round(x.calories)} kcal</span>
+      </div>`).join("")
+    :'<p class="muted">No meals logged yet.</p>';
+}
+
+$("editGoal").onclick=()=>{
+  const v=prompt("Enter your daily calorie goal:",state.goal);
+  if(v===null)return;
+  const n=Number(v);
+  if(!Number.isInteger(n)||n<800||n>6000) {
+    alert("Enter a goal between 800 and 6000.");
+    return;
+  }
+  state.goal=n;
+  save();
+  render();
+};
+
+$("scanBtn").onclick=()=>{
+  if(!state.premium&&today().scans>=FREE_LIMIT) {
+    $("paywall").classList.add("open");
+    return;
+  }
+  $("file").click();
+};
+
+function convertImage(file){
+  return new Promise((resolve,reject)=>{
+    const url=URL.createObjectURL(file);
+    const img=new Image();
+    img.onload=()=>{
+      const scale=Math.min(1,1200/Math.max(img.width,img.height));
+      const canvas=document.createElement("canvas");
+      canvas.width=Math.round(img.width*scale);
+      canvas.height=Math.round(img.height*scale);
+      canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
       URL.revokeObjectURL(url);
-      ok(c.toDataURL('image/jpeg', 0.82).split(',')[1]);
+      resolve(canvas.toDataURL("image/jpeg",0.82).split(",")[1]);
     };
-    img.onerror = () => bad(new Error('Image load nahi hui'));
-    img.src = url;
+    img.onerror=()=>{
+      URL.revokeObjectURL(url);
+      reject(new Error("Unable to read image."));
+    };
+    img.src=url;
   });
 }
 
-$('file').addEventListener('change', async e => {
-  const f = e.target.files[0]; if (!f) return;
-  const box = $('result'); box.classList.remove('hide');
-  box.innerHTML = '<div class="spin">Analyze ho raha hai…</div>';
-  try {
-    const image = await toJpegB64(f);
-    const r = await fetch('/api/analyze', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ image }) });
-    const data = await r.json();
-    if (!r.ok) throw new Error(data.error || 'Server error');
-    showResult(data);
-  } catch (err) {
-    box.innerHTML = `<p>⚠️ ${esc(err.message)}</p><p class="mute">Dobara koshish karein.</p>`;
+$("file").addEventListener("change",async e=>{
+  const file=e.target.files[0];
+  if(!file)return;
+
+  if(file.size>15*1024*1024) {
+    alert("Image must be smaller than 15 MB.");
+    return;
   }
+
+  const box=$("result");
+  box.classList.remove("hidden");
+  box.innerHTML='<p class="muted">Analyzing your meal with AI...</p>';
+
+  try {
+    const image=await convertImage(file);
+
+    const response=await fetch("/api/analyze",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({image})
+    });
+
+    const data=await response.json();
+
+    if(!response.ok)throw new Error(data.error||"AI analysis failed.");
+    if(!Number.isFinite(Number(data.calories))) {
+      throw new Error("Invalid nutrition result.");
+    }
+
+    pendingMeal=data;
+    showResult(data);
+
+  } catch(err) {
+    box.innerHTML="<h2>Analysis Unavailable</h2><p class='muted'>"+safe(err.message)+"</p>";
+  }
+
+  e.target.value="";
 });
 
-function showResult(d) {
-  const box = $('result');
-  if (!d.calories) { box.innerHTML = `<h2>${esc(d.name || 'Khana nahi mila')}</h2><p class="mute">Saaf photo lein.</p>`; return; }
-  box.innerHTML = `
-    <h2>${esc(d.name)}</h2>
-    <p><b style="font-size:26px">${Math.round(d.calories)}</b> kcal <span class="mute">· confidence: ${esc(d.confidence || '?')}</span></p>
-    <div class="macros">
-      <div><b>${Math.round(d.protein_g)}g</b><span class="mute">Protein</span></div>
-      <div><b>${Math.round(d.carbs_g)}g</b><span class="mute">Carbs</span></div>
-      <div><b>${Math.round(d.fat_g)}g</b><span class="mute">Fat</span></div>
+function showResult(d){
+  $("result").innerHTML=`
+    <div class="eyebrow">AI NUTRITION RESULT</div>
+    <h2>${safe(d.name)}</h2>
+    <h1 style="margin-top:10px">${Math.round(d.calories)} kcal</h1>
+
+    <div class="result-macros">
+      <div><b>${Math.round(d.protein_g||0)}g</b><span>Protein</span></div>
+      <div><b>${Math.round(d.carbs_g||0)}g</b><span>Carbs</span></div>
+      <div><b>${Math.round(d.fat_g||0)}g</b><span>Fat</span></div>
     </div>
-    ${S.premium ? `<p class="mute" style="margin-top:10px">💡 ${esc(d.tip || '')}</p>` : '<p class="mute" style="margin-top:10px">💡 Health tips Premium mein.</p>'}
-    <div class="row" style="margin-top:12px"><button class="primary" id="addBtn">Log mein jodein</button><button class="ghost" onclick="$('result').classList.add('hide')">Hatayein</button></div>`;
-  $('addBtn').onclick = () => {
-    const dd = day(); dd.items.push(d); dd.scans++; save();
-    $('result').classList.add('hide'); render();
+
+    <p class="muted">Confidence: ${safe(d.confidence||"Not available")}. Values are estimates.</p>
+
+    <div class="actions">
+      <button class="btn primary" id="addMeal">Add to Log</button>
+      <button class="btn secondary" id="dismiss">Dismiss</button>
+    </div>
+  `;
+
+  $("addMeal").onclick=()=>{
+    if(!pendingMeal)return;
+    today().items.push(pendingMeal);
+    today().scans++;
+    save();
+    pendingMeal=null;
+    $("result").classList.add("hidden");
+    render();
+  };
+
+  $("dismiss").onclick=()=>{
+    pendingMeal=null;
+    $("result").classList.add("hidden");
   };
 }
 
-function openPaywall() { $('paywall').classList.add('open'); }
-function closePaywall() { $('paywall').classList.remove('open'); }
-function pickPlan(el) {
-  document.querySelectorAll('.plan').forEach(p => p.classList.remove('sel'));
-  el.classList.add('sel'); plan = el.dataset.p;
-}
-// TODO: replace with RevenueCat (mobile) or Stripe Checkout (web) + server-side receipt check.
-function buy() { S.premium = true; S.plan = plan; save(); closePaywall(); render(); }
+$("upgrade").onclick=()=>$("paywall").classList.add("open");
+$("closePay").onclick=()=>$("paywall").classList.remove("open");
+
+$("paywall").onclick=e=>{
+  if(e.target===$("paywall"))$("paywall").classList.remove("open");
+};
+
+document.querySelectorAll(".plan").forEach(el=>{
+  el.onclick=()=>{
+    document.querySelectorAll(".plan").forEach(p=>p.classList.remove("selected"));
+    el.classList.add("selected");
+    selectedPlan=el.dataset.plan;
+    $("subscribe").textContent=selectedPlan==="annual"
+      ?"Continue with Free Trial"
+      :"Continue to Monthly Checkout";
+  };
+});
+
+$("subscribe").onclick=()=>{
+  alert("Payment checkout is not connected yet. No payment has been taken.");
+};
 
 render();
+
+if("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js").catch(()=>{});
+}
 </script>
-<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js');}</script>
 </body>
 </html>
